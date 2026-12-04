@@ -24,6 +24,9 @@
 #      - HC_INIT=diffusive：初期浮力を地形なしの純拡散解にする（既定 zero は公式例どおり b = 0）
 #      - 公式例の χ と同じ式の領域積分 ∫χ dA，∫(u²+w²)/2 dA，流線関数 ψ = ∫u dz を計算中に保存する
 #        （IBG 上の Integral は固体セルを除き，∂x, ∂z は固体と接する面で 0 になる：Oceananigans の仕様）
+#   7. 長い計算用：HC_CHECKPOINT（時刻の間隔，既定 0 = なし）を指定すると途中経過を
+#      output/<名前>_checkpoint_iteration*.jld2 に保存し，同じコマンドで続きから再開する
+#      （Oceananigans の Checkpointer と run!(pickup=true)）．再開すると wall_time_seconds は再開後の分だけになる
 #
 # 使い方（リポジトリのルートで）：
 #   julia --project=. scripts/run_horizontal_convection.jl
@@ -55,6 +58,26 @@ init_kind in ("zero", "diffusive") || error("HC_INIT は zero か diffusive")
 name = get(ENV, "HC_NAME", "horizontal_convection")
 diffusive_cfl = envnum(Float64, "HC_DIFFUSIVE_CFL", Inf)
 outdir = get(ENV, "HC_OUTPUT", "output")
+checkpoint_interval = envnum(Float64, "HC_CHECKPOINT", 0.0)   # 0 なら途中保存なし
+checkpoint_prefix = name * "_checkpoint"
+checkpoints = checkpoint_interval > 0 && isdir(outdir) ?
+    filter(f -> startswith(f, checkpoint_prefix * "_iteration") && endswith(f, ".jld2"), readdir(outdir)) : String[]
+resuming = !isempty(checkpoints)
+
+# 再開するとき：最後の途中保存より後の出力は計算し直すので，古い分を消す（残すと同じ時刻が二重になる）
+function drop_output_after!(path, last_iteration)
+    isfile(path) || return
+    Oceananigans.OutputWriters.JLD2.jldopen(path, "r+") do file
+        for group in keys(file["timeseries"]), key in keys(file["timeseries/$group"])
+            n = tryparse(Int, key)
+            n !== nothing && n > last_iteration && delete!(file, "timeseries/$group/$key")
+        end
+    end
+end
+if resuming
+    last_iteration = maximum(f -> parse(Int, match(r"_iteration(\d+)\.jld2$", f)[1]), checkpoints)
+    foreach(f -> drop_output_after!(joinpath(outdir, name * f), last_iteration), (".jld2", "_diagnostics.jld2"))
+end
 mkpath(outdir)
 
 # ### The grid（公式例と同じ）
@@ -147,7 +170,7 @@ simulation.output_writers[:fields] = JLD2Writer(model, (; s, b, ζ, u, w),
                                                 schedule = TimeInterval(save_interval),
                                                 filename = saved_output_filename,
                                                 with_halos = true,
-                                                overwrite_existing = true)
+                                                overwrite_existing = !resuming)
 
 # 手順3：公式例と同じ χ の領域積分などを計算中に保存（後処理で格子を作り直さなくて済むように）
 χ = @at (Center, Center, Center) κ * (∂x(b)^2 + ∂z(b)^2)
@@ -160,11 +183,17 @@ diag_filename = joinpath(outdir, name * "_diagnostics.jld2")
 simulation.output_writers[:diagnostics] = JLD2Writer(model, (; χ, ψ, ∫χ, ∫ke, ∫b², area),
                                                      schedule = TimeInterval(save_interval),
                                                      filename = diag_filename,
-                                                     overwrite_existing = true)
+                                                     overwrite_existing = !resuming)
 
 Oceananigans.Diagnostics.erroring_NaNChecker!(simulation)
 
-wall = @elapsed run!(simulation)
+if checkpoint_interval > 0
+    simulation.output_writers[:checkpointer] = Checkpointer(model; schedule = TimeInterval(checkpoint_interval),
+                                                            dir = outdir, prefix = checkpoint_prefix,
+                                                            cleanup = true)
+end
+
+wall = @elapsed run!(simulation, pickup = checkpoint_interval > 0)
 
 # ## 実行条件と時間の記録（追加）
 
