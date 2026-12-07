@@ -1,0 +1,130 @@
+# 手順3の結果（scripts/analyze_ridge.jl が生成）．平均は [窓全体, 前半, 後半]
+Ra = 1.0e8
+Pr = 1.0
+ridge_x = 0.5  # x0/H
+ridge_width = 0.1  # σ/H
+window = [2000.0, 2500.0]
+z_deep = -0.75
+
+[diffusive_reference]  # ∫χ_diff dA（拡散のみの計算の最終値），最後の 500 での相対変化
+h0.00 = { integral_chi = 0.00088435941, rel_change_last500 = 0.00e+00, t_end = 3000, ratio_to_analytic = 0.998978, B_diff = 0.00088490783, B_diff_ratio_to_analytic = 0.999598 }
+h0.25 = { integral_chi = 0.00088057871, rel_change_last500 = 5.95e-07, t_end = 3000, ratio_to_analytic = 0.994707, B_diff = 0.00088120494, B_diff_ratio_to_analytic = 0.995415 }
+h0.50 = { integral_chi = 0.00086393446, rel_change_last500 = 2.40e-05, t_end = 3000, ratio_to_analytic = 0.975906, B_diff = 0.00086517357, B_diff_ratio_to_analytic = 0.977306 }
+h0.75 = { integral_chi = 0.00079714082, rel_change_last500 = 3.26e-04, t_end = 3000, ratio_to_analytic = 0.900455, B_diff = 0.00080198572, B_diff_ratio_to_analytic = 0.905928 }
+
+[check_h0]  # IBG（地形なし）+ CG 経路と，手順1の RectilinearGrid + FFT 経路
+Nu_ibg_h0 = 8.2546  # 分母は拡散のみの計算
+Nu_ibg_h0_analytic_denominator = 8.2462
+Psi_ibg_h0 = 0.007315
+
+[h0.00]
+Nu = [8.2546, 8.2502, 8.259]
+Nu_B = [8.8364, 8.8339, 8.8389]
+b_up = [-0.68506, -0.68443, -0.68569]
+b_down = [-0.68539, -0.68476, -0.68603]
+K = [0.00093056, 0.00094343, 0.00091765]
+Psi = [0.007315, 0.0073996, 0.0072298]
+Psi_right = [0.0073016, 0.0073849, 0.0072172]
+Psi_left = [0.0073017, 0.0073849, 0.007218]
+Q_crest = [0.0071466, 0.007241, 0.0070507]
+Q_mirror = [0.0071466, 0.007241, 0.0070518]
+delta_b_deep = -0.00033279  # 右セル：下流盆 − 上流盆
+delta_b_deep_mirror = -0.00033842  # 左セル（山なし）の鏡映位置
+max_divergence_normalized = 5.311e-06  # U★/Lx で規格化，流体セル
+Psi_mean_right = 0.0072984  # 時間平均した ψ̄ の最大（右セル）
+Psi_mean_left = 0.0072985
+Q_crest_mean = 0.0071442  # ψ̄ の山頂の列の最大
+Q_mirror_mean = 0.0071442
+[h0.00.steadiness]  # 窓内の変化．storage は浮力分散の溜まり ÷ ∫B dt，他は傾き × 窓の長さ ÷ 平均（b_up, b_down は ÷ b★）
+storage = 0.0009
+drift_Nu = 0.0020
+drift_Nu_B = 0.0010
+drift_Psi_right = -0.0449
+drift_Psi_left = -0.0446
+drift_K = -0.0539
+drift_b_up = -0.0025
+drift_b_down = -0.0026
+
+[h0.25]
+Nu = [8.429, 8.4201, 8.4379]
+Nu_B = [9.0422, 9.0355, 9.0489]
+b_up = [-0.69246, -0.69173, -0.6932]
+b_down = [-0.69007, -0.68891, -0.69124]
+K = [0.00072937, 0.00073615, 0.00072264]
+Psi = [0.0066934, 0.0067667, 0.0066209]
+Psi_right = [0.0053445, 0.0053687, 0.0053199]
+Psi_left = [0.0066934, 0.0067667, 0.0066209]
+Q_crest = [0.001817, 0.0020217, 0.0016107]
+Q_mirror = [0.0065601, 0.0066798, 0.0064409]
+delta_b_deep = 0.0023888  # 右セル：下流盆 − 上流盆
+delta_b_deep_mirror = -0.0012431  # 左セル（山なし）の鏡映位置
+max_divergence_normalized = 5.058e-06  # U★/Lx で規格化，流体セル
+Psi_mean_right = 0.0052879  # 時間平均した ψ̄ の最大（右セル）
+Psi_mean_left = 0.0066882
+Q_crest_mean = 0.0016119  # ψ̄ の山頂の列の最大
+Q_mirror_mean = 0.0065601
+[h0.25.steadiness]  # 窓内の変化．storage は浮力分散の溜まり ÷ ∫B dt，他は傾き × 窓の長さ ÷ 平均（b_up, b_down は ÷ b★）
+storage = 0.0011
+drift_Nu = 0.0042
+drift_Nu_B = 0.0030
+drift_Psi_right = 0.0055
+drift_Psi_left = -0.0440
+drift_K = -0.0268
+drift_b_up = -0.0030
+drift_b_down = -0.0045
+
+[h0.50]
+Nu = [8.6198, 8.6165, 8.6232]
+Nu_B = [9.2379, 9.2354, 9.2404]
+b_up = [-0.69153, -0.69117, -0.69188]
+b_down = [-0.68517, -0.68475, -0.6856]
+K = [0.0006336, 0.00063812, 0.00062907]
+Psi = [0.0064232, 0.0064981, 0.0063482]
+Psi_right = [0.0044135, 0.0044376, 0.0043894]
+Psi_left = [0.0064232, 0.0064981, 0.0063482]
+Q_crest = [0.0016211, 0.0016206, 0.0016216]
+Q_mirror = [0.0064099, 0.0064931, 0.0063267]
+delta_b_deep = 0.0063516  # 右セル：下流盆 − 上流盆
+delta_b_deep_mirror = -0.00079842  # 左セル（山なし）の鏡映位置
+max_divergence_normalized = 5.184e-06  # U★/Lx で規格化，流体セル
+Psi_mean_right = 0.0044135  # 時間平均した ψ̄ の最大（右セル）
+Psi_mean_left = 0.0064207
+Q_crest_mean = 0.0016211  # ψ̄ の山頂の列の最大
+Q_mirror_mean = 0.0064099
+[h0.50.steadiness]  # 窓内の変化．storage は浮力分散の溜まり ÷ ∫B dt，他は傾き × 窓の長さ ÷ 平均（b_up, b_down は ÷ b★）
+storage = 0.0004
+drift_Nu = 0.0016
+drift_Nu_B = 0.0011
+drift_Psi_right = -0.0223
+drift_Psi_left = -0.0470
+drift_K = -0.0288
+drift_b_up = -0.0014
+drift_b_down = -0.0017
+
+[h0.75]
+Nu = [9.35, 9.3472, 9.3527]
+Nu_B = [9.9771, 9.9751, 9.9791]
+b_up = [-0.69156, -0.6913, -0.69182]
+b_down = [-0.68116, -0.68073, -0.6816]
+K = [0.00059995, 0.0006034, 0.0005965]
+Psi = [0.006348, 0.0064039, 0.0062919]
+Psi_right = [0.0044195, 0.0044387, 0.0044002]
+Psi_left = [0.006348, 0.0064039, 0.0062919]
+Q_crest = [0.0016773, 0.0016774, 0.0016771]
+Q_mirror = [0.0063439, 0.006403, 0.0062847]
+delta_b_deep = 0.010395  # 右セル：下流盆 − 上流盆
+delta_b_deep_mirror = -0.0007448  # 左セル（山なし）の鏡映位置
+max_divergence_normalized = 5.395e-06  # U★/Lx で規格化，流体セル
+Psi_mean_right = 0.0044195  # 時間平均した ψ̄ の最大（右セル）
+Psi_mean_left = 0.006347
+Q_crest_mean = 0.0016773  # ψ̄ の山頂の列の最大
+Q_mirror_mean = 0.0063439
+[h0.75.steadiness]  # 窓内の変化．storage は浮力分散の溜まり ÷ ∫B dt，他は傾き × 窓の長さ ÷ 平均（b_up, b_down は ÷ b★）
+storage = 0.0004
+drift_Nu = 0.0012
+drift_Nu_B = 0.0008
+drift_Psi_right = -0.0177
+drift_Psi_left = -0.0356
+drift_K = -0.0232
+drift_b_up = -0.0010
+drift_b_down = -0.0017

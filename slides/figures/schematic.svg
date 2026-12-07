@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="Hiragino Sans, Yu Gothic, Meiryo, sans-serif" font-size="17">
+  <defs>
+    <linearGradient id="top" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#e4572e"/><stop offset="0.5" stop-color="#2e5fe4"/><stop offset="1" stop-color="#e4572e"/>
+    </linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <!-- 図：水平対流の模式図（slides/slides.md の背景のページ用．手で書いた SVG） -->
+  <rect x="80" y="60" width="600" height="220" fill="#eef3f8" stroke="#333" stroke-width="2"/>
+  <rect x="80" y="52" width="600" height="10" fill="url(#top)"/>
+  <text x="380" y="24" text-anchor="middle">上面の浮力 b = −b★ cos(2πx/Lx)</text>
+  <text x="380" y="44" text-anchor="middle" fill="#2e5fe4">冷却（重い）</text>
+  <text x="120" y="44" text-anchor="middle" fill="#e4572e">加熱（軽い）</text>
+  <text x="640" y="44" text-anchor="middle" fill="#e4572e">加熱（軽い）</text>
+  <!-- 山 -->
+  <path d="M470,280 C505,280 510,170 530,170 C550,170 555,280 590,280 z" fill="#777"/>
+  <text x="530" y="302" text-anchor="middle">海嶺（高さ h，中心 x0 = Lx/4）</text>
+  <line x1="530" y1="280" x2="530" y2="174" stroke="#fff" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="540" y="235" fill="#fff">h</text>
+  <!-- 沈み込み -->
+  <line x1="380" y1="68" x2="380" y2="262" stroke="#2e5fe4" stroke-width="5" marker-end="url(#a)"/>
+  <text x="388" y="170" fill="#2e5fe4">沈み込み</text>
+  <!-- 左のセル -->
+  <path d="M370,268 L130,268" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M110,255 L110,90" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M125,76 L360,76" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <!-- 右のセル -->
+  <path d="M392,268 L462,268" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M650,255 L650,90" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <path d="M640,76 L400,76" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="600" y="150" text-anchor="middle" font-size="26">？</text>
+  <text x="230" y="180" text-anchor="middle">深層の戻り流れ</text>
+  <!-- 寸法 -->
+  <text x="60" y="175" text-anchor="middle">H</text>
+  <text x="380" y="322" text-anchor="middle">Lx = 2H，側面・底面・山の表面は断熱，速度は free-slip</text>
+</svg>
