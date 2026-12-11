@@ -10,6 +10,12 @@
 | 海嶺（動画） | `slides/movies/ridge_spinup.mp4`（`scripts/movie_ridge.jl` で作る．mp4 は commit しない） |
 | 海嶺 | `03_ridge/results/ridge_fields.png`，`ridge_metrics.png`，`ridge_profiles.png`（暫定：t = 2500，窓 [2000, 2500]） |
 
+## 動画の作成記録
+
+- 2026-12-11：`HC_OUTPUT=.worktrees/ridge/output/ridge HC_RIDGE_PREFIX=long_h julia +1.10 --project=. scripts/movie_ridge.jl`
+  - 入力：`long_h{0.00,0.25,0.50,0.75}.jld2`（128×64，保存間隔 Δt* = 2）．既定の t* = 0〜300，151 コマ，15 fps（約 10 秒），16 MB
+  - 実行時間 82 秒（コンパイル込み，MacBook Air M2 CPU）．Julia 1.10.13，Oceananigans 0.110.15，CairoMakie 0.15.17
+
 ## 発表の準備
 
 - 通し原稿，数式の意味，図の読み方，想定問答，課題ページの要求との対応：[`talk_notes.md`](talk_notes.md)
