@@ -26,7 +26,8 @@ LIGHT = RGBColor(0xEE, 0xF2, 0xF7)
 BLACK = RGBColor(0x1C, 0x1C, 0x1C)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 MATH_FONT = "Cambria Math"
-TOTAL_MAIN = 12  # 本編の枚数（ページ番号の分母）
+TOTAL_MAIN = 12  # 本編の枚数（ページ番号の分母）．--main-movie で 13
+PAGE = [1]  # 表紙を 1 とする
 
 W, H = Inches(13.333), Inches(7.5)
 
@@ -157,6 +158,9 @@ def base_slide(prs, title, page, section=None, notes=None):
     textbox(s, Inches(0.55), Inches(7.05), Inches(9), Inches(0.3), "熱流体力学演習 2026 最終発表　水平対流における海底地形の影響",
             size=10, color=GRAY)
     if page is not None:
+        if isinstance(page, int):  # 本編の番号は作った順に振る（動画スライドを足してもずれない）
+            PAGE[0] += 1
+            page = PAGE[0]
         label = f"{page} / {TOTAL_MAIN}" if isinstance(page, int) else page
         textbox(s, Inches(11.3), Inches(7.05), Inches(1.5), Inches(0.3), label, size=11, color=GRAY,
                 align=PP_ALIGN.RIGHT)
@@ -550,11 +554,22 @@ def s_refs(prs):
             color=GRAY)
 
 
-def s_movie(prs, movie):
-    s = base_slide(prs, "付録 A1　流れの発達（動画）", "A1", "付録", notes=(
-        "立ち上がり（t* = 0〜300）．中央で沈んだ重い水が底を広がり，海嶺のふもとで止められて折り返す．"
-        "立ち上がりは渦が多いが，t* ≈ 1500 以降は渦が消えて滑らかな定常の循環になる．\n"
-        "動画：scripts/movie_ridge.jl（128×64，保存間隔 Δt* = 2，151 コマ，15 fps）．"))
+def movie_aspect(movie, default=1460 / 2780):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                              "stream=width,height", "-of", "csv=p=0", movie], capture_output=True, text=True,
+                             check=True).stdout.strip().split(",")
+        return int(out[1]) / int(out[0])
+    except Exception:
+        return default
+
+
+def s_movie(prs, movie, title="付録 A1　流れの発達（動画）", page="A1", section="付録",
+            cap="図 A1　浮力 𝑏/𝑏★（色）と流線（白線），𝑡* = 0〜300．Ra = 10^{8}，ℎ/𝐻 = 0，0.25，0.5，0.75",
+            notes=("立ち上がり（t* = 0〜300）．中央で沈んだ重い水が底を広がり，海嶺のふもとで止められて折り返す．"
+                   "立ち上がりは渦が多いが，t* ≈ 1500 以降は渦が消えて滑らかな定常の循環になる．\n"
+                   "動画：scripts/movie_ridge.jl（128×64，保存間隔 Δt* = 2，151 コマ，15 fps）．")):
+    s = base_slide(prs, title, page, section, notes=notes)
     poster = os.path.join(tempfile.gettempdir(), "ridge_poster.png")
     have_poster = False
     if movie and os.path.exists(movie):
@@ -564,8 +579,10 @@ def s_movie(prs, movie):
             have_poster = True
         except Exception:
             pass
-    x, y, w = Inches(1.67), Inches(1.25), Inches(10.0)
-    hh = Emu(int(w * 1460 / 2780))
+    asp = movie_aspect(movie) if movie and os.path.exists(movie) else 1460 / 2780
+    w = Emu(min(int(Inches(11.5)), int(Inches(5.2) / asp)))
+    x, y = Emu(int((W - w) / 2)), Inches(1.25)
+    hh = Emu(int(w * asp))
     if movie and os.path.exists(movie):
         s.shapes.add_movie(movie, x, y, w, hh, poster_frame_image=poster if have_poster else None,
                            mime_type="video/mp4")
@@ -575,8 +592,7 @@ def s_movie(prs, movie):
         p = tf.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER
         add_runs(p, "動画 ridge_spinup.mp4 をここに挿入（［挿入］→［ビデオ］）", 18, color=GRAY)
-    caption(s, x, y + hh + Inches(0.05), w,
-            "図 A1　浮力 𝑏/𝑏★（色）と流線（白線），𝑡* = 0〜300．Ra = 10^{8}，ℎ/𝐻 = 0，0.25，0.5，0.75")
+    caption(s, x, y + hh + Inches(0.05), w, cap)
 
 
 def s_validation(prs):
@@ -596,8 +612,12 @@ def s_validation(prs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--movie", default=None, help="付録 A1 に埋め込む mp4")
+    ap.add_argument("--main-movie", default=None, help="本編（海嶺の時間平均場の前）に入れる比較動画の mp4")
     ap.add_argument("--out", default=os.path.join(ROOT, "slides", "final_presentation.pptx"))
     a = ap.parse_args()
+    global TOTAL_MAIN
+    if a.main_movie:
+        TOTAL_MAIN += 1
     prs = Presentation()
     prs.slide_width, prs.slide_height = W, H
     set_theme_fonts(prs)
@@ -610,6 +630,11 @@ def main():
     s_scaling(prs)
     s_conditions(prs)
     s_result_ra(prs)
+    if a.main_movie:
+        s_movie(prs, a.main_movie, title="海嶺の有無による流れの比較（動画）", page=10, section="結果 (2/4)",
+                cap="動画　平らな底と海嶺ありの比較．浮力 𝑏/𝑏★（色）と流線（白線），Ra = 10^{8}",
+                notes="【0:20】\n左右（または上下）で平らな底と海嶺ありを比べる．中央で沈んだ重い水が底を広がり，海嶺のふもとで止められて折り返す点を見る．\n"
+                      "動画の作成条件は slides/README.md に記録．")
     s_result_fields(prs)
     s_result_metrics(prs)
     s_summary(prs)
