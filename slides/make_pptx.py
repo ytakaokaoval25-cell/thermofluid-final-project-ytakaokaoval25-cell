@@ -263,11 +263,9 @@ def source(slide, text):
     return textbox(slide, Inches(0.55), Inches(6.68), Inches(12.2), Inches(0.35), "出典：" + text, size=10, color=GRAY)
 
 
-def keyline(slide, text, x=Inches(0.6), y=Inches(6.0), w=Inches(12.1), size=20):
-    """結論の一行"""
-    b = box(slide, x, y, w, Inches(0.6), fill=LIGHT)
-    box(slide, x, y, Inches(0.1), Inches(0.6), fill=NAVY)
-    return textbox(slide, x + Inches(0.25), y, w - Inches(0.3), Inches(0.6), text, size=size, color=NAVY, bold=True,
+def keyline(slide, text, x=Inches(0.6), y=Inches(6.0), w=Inches(12.1), size=16):
+    """本文側に置く要点の一行（見出しではない．小さめ・通常の太さ）"""
+    return textbox(slide, x, y + Inches(0.1), w, Inches(0.5), "▸ " + text, size=size, color=BLACK,
                    anchor=MSO_ANCHOR.MIDDLE)
 
 
@@ -282,7 +280,7 @@ REPRO = "00_reproduce/results/horizontal_convection_fields_final.png"  # 1200 ×
 
 
 def s_background(prs):
-    s = base_slide(prs, "背景：海洋の深層循環", 2, "背景", notes=(
+    s = base_slide(prs, "海洋の深層循環", 2, "背景", notes=(
         "【0:30】\n"
         "図の見方：赤が表層の流れ，青が深層の流れ．北大西洋と南極の周りで冷えて重くなった海水が沈み（deep water formation），"
         "深層を通って世界の海に広がり，ゆっくり湧き上がって表層を戻る．\n"
@@ -290,12 +288,12 @@ def s_background(prs):
         "・この『海面だけで温めたり冷やしたりしてできる循環』を最も単純にしたモデルが水平対流．\n"
         "出典：NASA Earth Observatory（Robert Simmon），Wikimedia Commons，パブリックドメイン．"))
     picture(s, fig("slides/figures/cited/nasa_thermohaline_circulation.png"), Inches(2.6), Inches(1.25), h=Inches(4.6))
-    keyline(s, "海面で冷えた重い水が沈み，深層を広がる → 最も単純化したモデルが「水平対流」")
+    keyline(s, "高緯度で冷えた海水の沈み込みと深層の広がり．その最も単純なモデルが水平対流")
     source(s, "R. Simmon, NASA Earth Observatory「Thermohaline Circulation」（Wikimedia Commons: Thermohaline_Circulation_2.png，パブリックドメイン）")
 
 
 def s_background2(prs):
-    s = base_slide(prs, "背景：海底地形と深層の流れ", 3, "背景", notes=(
+    s = base_slide(prs, "海底地形と深層の流れ", 3, "背景", notes=(
         "【0:30】\n"
         "図の見方：茶色の地形は海水を取り除いた海底．大西洋の真ん中を南北に走る盛り上がりが大西洋中央海嶺．点線は深層循環の経路（NASA の可視化）．\n"
         "・深層の流れは海嶺や海山のある海底の上を流れる．\n"
@@ -306,13 +304,13 @@ def s_background2(prs):
         "出典：NASA Goddard Space Flight Center Scientific Visualization Studio, ID 3881，パブリックドメイン．"))
     picture(s, fig("slides/figures/cited/nasa_svs3881_thermohaline_flatmap.jpg"), Inches(1.9), Inches(1.25),
             h=Inches(4.6))
-    keyline(s, "問い：海底の山（海嶺）の高さは，水平対流の深層循環と浮力輸送をどう変えるか")
+    keyline(s, "本研究の問い：海嶺の高さに対する深層循環と浮力輸送の変化")
     source(s, "NASA Goddard Space Flight Center Scientific Visualization Studio「Thermohaline Circulation on a Flat Map」(ID 3881)，パブリックドメイン")
 
 
 def s_mechanism(prs):
     img = crop(fig(REPRO), (0, 110, 1200, 1140), "repro_speed_b.png")
-    s = base_slide(prs, "原理：水平対流の機構", 4, "原理 (1/4)", notes=(
+    s = base_slide(prs, "水平対流の機構", 4, "原理 (1/4)", notes=(
         "【0:50】\n"
         "図の見方：Oceananigans 公式例（horizontal_convection.jl，Ra = 10^8）の計算．上が流速，下が浮力（温度と思ってよい）．\n"
         "・上面の浮力は b = −b★cos(2πx/Lx)：中央（x = 0）が最も冷たく重い，両端が暖かく軽い．\n"
@@ -337,7 +335,7 @@ def s_mechanism(prs):
 
 
 def s_equations(prs):
-    s = base_slide(prs, "原理：支配方程式と無次元数", 5, "原理 (2/4)", notes=(
+    s = base_slide(prs, "支配方程式と無次元数", 5, "原理 (2/4)", notes=(
         "【0:50】\n"
         "・Boussinesq 近似：密度の変化は小さいので，重力にかかる項（浮力 b）だけで考える．\n"
         "・式は 3 つ：運動量（加速度 = 圧力 + 浮力 + 粘性），非圧縮，浮力の移流拡散．\n"
@@ -361,13 +359,13 @@ def s_equations(prs):
     ], size=26, math=True, spacing=1.3, space_after=14, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
     textbox(s, Inches(8.3), Inches(4.1), Inches(4.4), Inches(0.9), "Ra：浮力による駆動 ／ 粘性と拡散による抑制",
             size=16, color=GRAY)
-    keyline(s, "解は Ra と Pr（と縦横比 𝐿_{𝑥}/𝐻 = 2）だけで決まる")
+    keyline(s, "解を決める無次元数：Ra，Pr，縦横比 𝐿_{𝑥}/𝐻 = 2")
     source(s, "Oceananigans.jl 公式例 horizontal_convection.jl；Hughes & Griffiths (2008)")
 
 
 def s_nusselt(prs):
     img = crop(fig(REPRO), (0, 1672, 1200, 2200), "repro_chi.png")
-    s = base_slide(prs, "原理：浮力の散逸と Nusselt 数", 6, "原理 (3/4)", notes=(
+    s = base_slide(prs, "浮力の散逸と Nusselt 数", 6, "原理 (3/4)", notes=(
         "【0:40】\n"
         "・浮力の式に b を掛けて全体で積分すると『浮力のむら（b² の積分）』の収支になる：d/dt ∫½b² dA = B − χ．"
         "上面の境界条件がむらを作り（B），拡散がむらをならす（χ = ∫κ|∇b|² dA）．移流の項は閉じた箱では消える．定常では B = χ．\n"
@@ -385,12 +383,12 @@ def s_nusselt(prs):
     ], size=28, math=True, spacing=1.3, space_after=14, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
     textbox(s, Inches(7.4), Inches(4.2), Inches(5.3), Inches(1.0), "𝜒_{diff}：流れのない純拡散の定常状態での値",
             size=16, color=GRAY)
-    keyline(s, "Nu：流れによって浮力の混合（熱輸送）が何倍になるか（流れなしで Nu = 1）")
+    keyline(s, "Nu：流れによる浮力輸送の倍率（流れなしで Nu = 1）")
     source(s, "Oceananigans.jl 公式例 horizontal_convection.jl（v0.110.15，MIT License）の Nu の定義")
 
 
 def s_scaling(prs):
-    s = base_slide(prs, "原理：熱境界層のスケーリング", 7, "原理 (4/4)", notes=(
+    s = base_slide(prs, "熱境界層のスケーリング", 7, "原理 (4/4)", notes=(
         "【0:50】\n"
         "・上面の熱境界層（厚さ δ，水平の長さ L）の中で 2 つのつり合いを考える．\n"
         "  (1) 浮力：横から運ばれる量（移流）と縦の拡散がつり合う → U ~ κL/δ²．\n"
@@ -408,12 +406,12 @@ def s_scaling(prs):
     textbox(s, Inches(1.8), Inches(4.05), Inches(9.7), Inches(1.2),
             "𝛿/𝐿 ∼ Ra^{−1/5}　　⇒　　Nu ∼ 𝐿/𝛿 ∼ Ra^{1/5}", size=32, math=True, align=PP_ALIGN.CENTER,
             anchor=MSO_ANCHOR.MIDDLE)
-    keyline(s, "Rayleigh–Bénard 対流（Nu ∼ Ra^{1/3}）より Ra への依存が弱い")
+    keyline(s, "Rayleigh–Bénard 対流（Nu ∼ Ra^{1/3}）より弱い Ra 依存性")
     source(s, "Rossby, H. T. (1965) Deep-Sea Res. 12, 9–16；Hughes & Griffiths (2008) Annu. Rev. Fluid Mech. 40, 185–208")
 
 
 def s_conditions(prs):
-    s = base_slide(prs, "計算方法と条件", 8, "方法", notes=(
+    s = base_slide(prs, "計算方法と計算条件", 8, "方法", notes=(
         "【1:00】\n"
         "・Oceananigans.jl v0.110.15（Julia 1.10）．NonhydrostaticModel ＋ BuoyancyTracer，5 次 WENO，3 段 Runge–Kutta，CFL 0.7 で時間刻みを自動調整．公式例をそのまま使い，自分のコードは最小限．\n"
         "・海嶺は ImmersedBoundaryGrid ＋ GridFittedBottom（公式例 internal_tide.jl と同じ書き方），形は z_b = −H + h exp[−(x−x0)²/2σ²]，σ = 0.1H．"
@@ -441,12 +439,12 @@ def s_conditions(prs):
     picture(s, img, Inches(8.5), Inches(1.5), w=Inches(4.3))
     caption(s, Inches(8.5), Inches(3.7), Inches(4.3),
             "図　海嶺の配置（ℎ/𝐻 = 0.5 の計算結果）．ガウス型，中心 𝑥_{0} = 𝐿_{𝑥}/4，幅 𝜎 = 0.1𝐻", h=Inches(0.8))
-    keyline(s, "公式例を再現・検証したうえで，Ra と海嶺の高さを 1 つずつ変えた")
+    keyline(s, "公式例の再現・検証の後，Ra と海嶺の高さを個別に変更")
     source(s, "Oceananigans.jl 公式例 horizontal_convection.jl，internal_tide.jl（v0.110.15，MIT License）")
 
 
 def s_result_ra(prs):
-    s = base_slide(prs, "結果：Nusselt 数の Rayleigh 数依存性", 9, "結果 (1/3)", notes=(
+    s = base_slide(prs, "Nu–Ra 関係", 9, "結果 (1/3)", notes=(
         "【0:50】\n"
         "図の見方：両対数．青丸が Nu（公式例の式，128×64），黒線がその最小二乗直線，灰色の破線が傾き 1/5．赤の菱形が Ra = 10^9 を 256×128 で計算した値．\n"
         "・Nu = 3.42，5.08，7.09，12.0（Ra = 10^6〜10^9，128×64）．Ra = 10^9 は 256×128 で 17.2．\n"
@@ -462,11 +460,11 @@ def s_result_ra(prs):
             ["Ra ≤ 10^{8} の 3 点", "0.158"],
             ["理論（Rossby 1965）", "0.2"]]
     table(s, Inches(7.0), Inches(1.6), Inches(5.7), rows, [Inches(4.2), Inches(1.5)], size=17, row_h=Inches(0.55))
-    keyline(s, "傾きは 1/5 前後．ただし用いる点と解像度に敏感（𝑡* = 100，暫定）")
+    keyline(s, "傾き 1/5 前後．用いる点と解像度に敏感（𝑡* = 100，暫定）")
 
 
 def s_result_fields(prs):
-    s = base_slide(prs, "結果：海嶺の高さと流れ場", 10, "結果 (2/3)", notes=(
+    s = base_slide(prs, "海嶺の高さと時間平均場", 10, "結果 (2/3)", notes=(
         "【0:50】\n"
         "図の見方：上から h/H = 0，0.25，0.5，0.75．色は浮力（暗いほど重い），白線は流線（実線は時計回り，破線は反時計回り，線が混むほど速い）．灰色が海嶺．\n"
         "・h = 0：中央の沈み込みを挟んで左右対称な 2 つのセル．\n"
@@ -484,13 +482,13 @@ def s_result_fields(prs):
         picture(s, img, x, y, w=w)
         textbox(s, x + Inches(0.08), y + Inches(0.05), Inches(2.0), Inches(0.35),
                 ["ℎ/𝐻 = 0", "ℎ/𝐻 = 0.25", "ℎ/𝐻 = 0.5", "ℎ/𝐻 = 0.75"][k], size=15, color=WHITE, bold=True)
-    keyline(s, "海嶺があると，右側の循環は沈み込みと海嶺の間に閉じ込められる", y=Inches(6.05))
+    keyline(s, "海嶺あり：右側の循環が沈み込みと海嶺の間に限定", y=Inches(6.05))
     caption(s, Inches(0.6), Inches(6.66), Inches(12.2),
             "図　時間平均した浮力 𝑏/𝑏★（色）と流れ関数（白線）．Ra = 10^{8}，平均区間 𝑡* = 2000〜2500（暫定）", h=Inches(0.4))
 
 
 def s_result_metrics(prs):
-    s = base_slide(prs, "結果：海嶺の高さに対する循環と浮力輸送", 11, "結果 (3/3)", notes=(
+    s = base_slide(prs, "海嶺の高さと循環・浮力輸送", 11, "結果 (3/3)", notes=(
         "【0:50】\n"
         "図の見方：横軸が海嶺の高さ．青が海嶺のある右側，橙が海嶺のない左側．\n"
         "・山越え流量 Q（左下）は h/H = 0.25 で既に h = 0 の約 1/4（0.25，0.23，0.23）になり，それより高くしてもほとんど変わらない．\n"
@@ -508,7 +506,7 @@ def s_result_metrics(prs):
     table(s, Inches(7.8), Inches(1.6), Inches(4.9), rows, [Inches(1.3), Inches(1.8), Inches(1.8)], size=17,
           row_h=Inches(0.55))
     caption(s, Inches(7.8), Inches(4.4), Inches(4.9), "表　ℎ = 0 の値に対する比（暫定）")
-    keyline(s, "山越え流量は ℎ/𝐻 = 0.25 で約 1/4，浮力の供給は 2 % しか変わらない")
+    keyline(s, "山越え流量：ℎ/𝐻 = 0.25 で約 1/4．浮力の供給：変化 2 %")
 
 
 def s_summary(prs):
@@ -520,9 +518,9 @@ def s_summary(prs):
         "・限界：2 次元なので水は山を回り込めず，塞ぐ効果を強めに見ている可能性．回転もない．\n"
         "・今後：低い海嶺（h/H = 0.05〜0.2），解像度 256×128 と t* = 6000 までの定常確認，Ra スイープの定常値，3 次元化・回転・加熱分布．\n"
         "・最後に『ご清聴ありがとうございました』．"))
-    items = [("1", "Nu ∝ Ra^{1/5} 前後", "傾きは解像度に敏感"),
-             ("2", "山越え流量は ℎ/𝐻 = 0.25 で約 1/4", "それ以上高くしても変化は小さい"),
-             ("3", "浮力の供給は 2 % しか変わらない", "循環は弱まるが熱輸送は保たれる")]
+    items = [("1", "Nu ∝ Ra^{1/5} 前後", "傾きの解像度依存性あり"),
+             ("2", "ℎ/𝐻 = 0.25 で山越え流量 約 1/4", "それ以上の高さでほぼ一定"),
+             ("3", "上面からの浮力供給の変化 2 %", "循環の弱化に対し浮力輸送はほぼ不変")]
     y = Inches(1.45)
     for num, head, body in items:
         c = box(s, Inches(0.8), y, Inches(0.8), Inches(0.8), fill=NAVY, shape=MSO_SHAPE.OVAL)
@@ -533,7 +531,7 @@ def s_summary(prs):
         textbox(s, Inches(1.9), y - Inches(0.05), Inches(10.5), Inches(0.5), head, size=24, color=NAVY, bold=True)
         textbox(s, Inches(1.9), y + Inches(0.45), Inches(10.5), Inches(0.45), body, size=18, color=GRAY)
         y += Inches(1.25)
-    keyline(s, "今後：低い海嶺（ℎ/𝐻 < 0.25），解像度と定常性の確認，3 次元化・回転", y=Inches(5.5), size=18)
+    keyline(s, "今後の課題：低い海嶺（ℎ/𝐻 < 0.25），解像度と定常性の確認，3 次元化・回転", y=Inches(5.5), size=18)
 
 
 def s_refs(prs):
@@ -553,7 +551,7 @@ def s_refs(prs):
 
 
 def s_movie(prs, movie):
-    s = base_slide(prs, "付録 A1　海嶺ありの流れの発達（動画）", "A1", "付録", notes=(
+    s = base_slide(prs, "付録 A1　流れの発達（動画）", "A1", "付録", notes=(
         "立ち上がり（t* = 0〜300）．中央で沈んだ重い水が底を広がり，海嶺のふもとで止められて折り返す．"
         "立ち上がりは渦が多いが，t* ≈ 1500 以降は渦が消えて滑らかな定常の循環になる．\n"
         "動画：scripts/movie_ridge.jl（128×64，保存間隔 Δt* = 2，151 コマ，15 fps）．"))
