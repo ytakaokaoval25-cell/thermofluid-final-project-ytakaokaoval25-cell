@@ -15,3 +15,10 @@
 - 通し原稿，数式の意味，図の読み方，想定問答，課題ページの要求との対応：[`talk_notes.md`](talk_notes.md)
 - 模式図：`figures/schematic.svg`（手で書いた SVG）
 - 体裁（配色・書体・主張型の見出し）は `slides.md` 冒頭の `style` にまとめてある
+
+## 最終発表の pptx（2026-12-14，issue #18）
+
+- `final_presentation.pptx`：9 分用．本編 13 枚（背景 → 原理 4 枚 → 方法 → 結果 → まとめ）＋付録 2 枚（動画，検証）．文字・表・模式図はすべて編集できる．各ページの発表者ノートに目安の時間（合計 9:00）と話す要点・想定質問・出典を書いた．
+- 作り方：`python3 slides/make_pptx.py`（python-pptx 1.0 系）．動画入りは `python3 slides/make_pptx.py --movie slides/movies/ridge_spinup.mp4 --out <別名>.pptx`（動画入りは約 18 MB なので commit しない）．
+- 書体はテーマ（Arial／Yu Gothic）と数式用の Cambria Math．数学用の特殊文字は使わず，斜体の英字で書いているので文字化けしない．
+- 数値の出典：Ra スイープは `02_ra_sweep/results/ra_sweep/summary.csv`（傾きは点の選び方で 0.158〜0.225），海嶺は `03_ridge/results/ridge_summary.toml`（t = 2500 の暫定値）．
