@@ -631,7 +631,7 @@ def s_appendix(prs):
     background(s, PALE)
     picture(s, deco("section"), 0, 0, 1920, 1080)
     text(s, 460, 430, 1000, 140, "付録", fs=106.67, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 460, 590, 1000, 60, "A1 流れの発達（動画） / A2 計算の検証 / A3 解像度と境界層 / A4 数値計算法", fs=33.3, align=PP_ALIGN.CENTER)
+    text(s, 460, 590, 1000, 60, "A1 流れの発達 / A2 検証 / A3 解像度 / A4 数値計算法 / A5 コード / A6 1/5 乗則", fs=33.3, align=PP_ALIGN.CENTER)
 
 
 # ---------- 背景と原理 ----------
@@ -685,7 +685,7 @@ def s_equations(prs):
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.3)
     text(s, 108, 715, 1704, 50, "2 次元・非回転・Boussinesq 近似．𝑏：浮力（温度に比例），𝜈：動粘性係数，𝜅：拡散係数",
          fs=30, color=GRAY)
-    keyline(s, "流れを止める（𝐮 = 0）と浮力の式は拡散方程式 ∂𝑏/∂𝑡 = 𝜅∇^{2}𝑏．解を決める無次元数は Ra")
+    keyline(s, "𝐮 = 0 で浮力の式は拡散方程式 ∂𝑏/∂𝑡 = 𝜅∇^{2}𝑏．Ra が大きいほど流れが強い")
     source(s, "Oceananigans.jl 公式例 horizontal_convection.jl；Hughes & Griffiths (2008)")
 
 
@@ -702,8 +702,8 @@ def s_nusselt(prs):
     source(s, "Oceananigans.jl 公式例 horizontal_convection.jl（v0.110.15，MIT License）の Nu の定義")
 
 
-def s_scaling(prs):
-    s = content_slide(prs, "熱境界層のスケーリング", NOTES["scaling"])
+def s_scaling(prs, title="熱境界層のスケーリング", number=True, label=None):
+    s = content_slide(prs, title, NOTES["scaling"], number=number, label=label)
     rows = [(["浮力", "移流 ∼ 鉛直拡散"], r"\frac{U}{L} \sim \frac{\kappa}{\delta^2}"),
             (["運動量", "水平圧力勾配 ∼ 粘性"], r"\frac{b^{*}\,\delta}{L} \sim \frac{\nu U}{\delta^2}")]
     y = 150
@@ -983,8 +983,8 @@ def s_domain(prs):
     keyline(s, "長さは深さ 𝐻，浮力は上面の振幅 𝑏★ で無次元化")
 
 
-def s_build(prs):
-    s = content_slide(prs, "Oceananigans でのコードの構成", NOTES["build"])
+def s_build(prs, title="Oceananigans でのコードの構成", number=True, label=None):
+    s = content_slide(prs, title, NOTES["build"], number=number, label=label)
     blocks = [("① 格子", "箱の大きさと分割数"), ("② 境界条件", "上面の cos 分布"), ("③ パラメータ", "Ra から 𝜈，𝜅"),
               ("④ モデル", "方程式と解き方"), ("⑤ 時間積分", "Δ𝑡 と終了時刻"), ("⑥ 出力", "𝑏，𝐮，Nu 用の 𝜒")]
     y = 150
@@ -1096,6 +1096,110 @@ def s_numerics(prs):
     table(s, 108, 170, rows, [260, 400, 1044], fs=28, row_h=86)
 
 
+# ---------- v4（2026-12-17 夜）：引き算の構成．本編 14 枚 ----------
+def s_intro(prs):
+    """Oceananigans の紹介と公式例を 1 枚に：左右に公式例の動画（図）"""
+    s = content_slide(prs, "Oceananigans.jl と公式例", NOTES["v4_intro"])
+    text(s, 108, 130, 1704, 60, "Julia のオープンソース流体ソルバ（有限体積法，CPU／GPU，MIT License）．CliMA（MIT・Caltech ほか）が開発",
+         fs=30, align=PP_ALIGN.CENTER)
+    for k, (f, cap) in enumerate(GALLERY):
+        x0 = 160 + k * 820
+        mv = GALLERY_MOVIES[k] if k < len(GALLERY_MOVIES) else None
+        if mv and os.path.exists(mv):
+            ar = movie_aspect(mv, 1.0)
+            w = min(780, 640 / ar)
+            hh = w * ar
+            poster = os.path.join(TMP, f"v4_poster{k}.png")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.5", "-i", mv, "-frames:v", "1", poster], check=True)
+            s.shapes.add_movie(mv, px(x0 + (780 - w) / 2), px(200 + (640 - hh) / 2), px(w), px(hh),
+                               poster_frame_image=poster, mime_type="video/mp4")
+        else:
+            fit_picture(s, fig(f), x0, 200, 780, 640)
+        caption(s, x0, 850, 780, cap + ["（出発点）", "（地形の入れ方）"][k], h=44, align=PP_ALIGN.CENTER)
+    source(s, "Oceananigans Documentation，Examples（v0.110 系，MIT License）．Ramadhan et al. (2020) JOSS", y=920)
+
+
+def s_nu_rule(prs):
+    s = content_slide(prs, "Nusselt 数と 1/5 乗則", NOTES["v4_nu"])
+    rect(s, 108, 160, 830, 560, fill=PALE, radius=0.05)
+    text(s, 140, 180, 770, 60, "Nusselt 数", fs=40, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
+    text(s, 140, 270, 120, 150, "Nu =", fs=44, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 270, 270, 640, 70, "流れがあるときの熱輸送", fs=38, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    hline(s, 290, 345, 890, color=BLACK, w=3)
+    text(s, 270, 350, 640, 70, "流れがないときの熱輸送", fs=38, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 140, 470, 770, 200, ["流れなし（拡散だけ）で Nu = 1", "大きいほど流れが熱をよく運ぶ"], fs=32,
+         bullet=True, spacing=1.4)
+    rect(s, 982, 160, 830, 560, fill=PALE, radius=0.05)
+    text(s, 1014, 180, 770, 60, "理論（Rossby 1965）", fs=40, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
+    equation(s, 1014, 260, 770, 170, r"\mathrm{Nu} \propto \mathrm{Ra}^{1/5}", fs=64)
+    text(s, 1014, 470, 770, 200, ["Ra↑ → 流れ↑ → 熱境界層が薄い → Nu↑", "Ra を 10 倍 → Nu は約 1.6 倍"], fs=32,
+         bullet=True, spacing=1.4)
+    keyline(s, "Ra を変えてこの関係が再現できるか → 計算の確認（Ra スイープ）")
+    source(s, "Rossby (1965) Deep-Sea Res. 12；Hughes & Griffiths (2008) Annu. Rev. Fluid Mech. 40．Nu の定義は公式例と同じ（付録 A6）")
+
+
+def s_ridge_numbers(prs):
+    s = content_slide(prs, "海嶺の高さと流れ・熱", NOTES["v4_numbers"])
+    met = fig("03_ridge/results/ridge_metrics.png")
+    q = crop(met, (0, 650, 900, 1300), "v4_q.png")
+    psi = crop(met, (900, 0, 1800, 650), "v4_psi.png")
+    fit_picture(s, q, 108, 150, 560, 410)
+    fit_picture(s, psi, 690, 150, 560, 410)
+    caption(s, 108, 565, 560, "山を越える流量（青：山の頂上，黄：山のない左側）", h=70, align=PP_ALIGN.CENTER)
+    caption(s, 690, 565, 560, "循環の強さ（青：山のある右，黄：左）", h=70, align=PP_ALIGN.CENTER)
+    rows = [["ℎ/𝐻", "山越え流量", "右の循環", "上面の熱"],
+            ["0", "1", "1", "1"],
+            ["0.25", "0.25", "0.73", "1.02"],
+            ["0.5", "0.23", "0.60", "1.02"],
+            ["0.75", "0.23", "0.61", "1.02"]]
+    table(s, 1280, 170, rows, [120, 180, 160, 160], fs=28, row_h=72, align_first=PP_ALIGN.CENTER)
+    caption(s, 1280, 545, 620, "表　山なし（ℎ = 0）に対する比", h=40)
+    keyline(s, "流れは約 1/4 に減るが，上面から入る熱は 2 % しか変わらない", y=700)
+    source(s, "03_ridge/results/ridge_summary.toml（Ra = 10^{8}，128 × 64，平均区間 𝑡* = 2000〜2500）．上面の熱は 𝐵 = ∫上面の浮力流束", y=820)
+
+
+def s_conclusion(prs):
+    s = content_slide(prs, "まとめ", NOTES["v4_conclusion"])
+    label_box(s, 108, 160, 1704, 170, ["海嶺は深層の流れを大きく止めるが，", "海面での熱の出入りはほとんど変えない"], fs=44)
+    items = [("理由（考察）", "熱の出入りは上面の薄い熱境界層で決まり，海底の山はそこから遠い"),
+             ("計算の確認", "Nu ∝ Ra^{1/5} を傾き 0.18 で再現（Ra = 10^{9} は解像度不足）"),
+             ("限界と今後", "2 次元で山を回り込めない → 低い山，解像度，3 次元・回転")]
+    y = 390
+    for head, body in items:
+        check_item(s, 160, y, head, body)
+        y += 170
+
+
+def main_v4(prs, a):
+    s_title(prs)
+    s_problem(prs)
+    s_intro(prs)
+    s_mechanism(prs)
+    s_equations(prs)
+    s_nu_rule(prs)
+    s_domain(prs)
+    s_ridge_model(prs)
+    s_workflow(prs)
+    s_result_ra(prs)
+    if a.main_movie:
+        s_movie(prs, a.main_movie, title="海嶺の有無による流れの比較", number=True, label=None,
+                cap="動画　平らな底（左）と海嶺あり（右）．浮力 𝑏/𝑏★（色）と流線（白線），Ra = 10^{8}",
+                notes=NOTES["main_movie"])
+    s_result_fields(prs)
+    s_ridge_numbers(prs)
+    s_conclusion(prs)
+    total = COUNT[0]
+    s_refs(prs)
+    s_appendix(prs)
+    s_movie(prs, a.movie)
+    s_validation(prs)
+    s_boundary_layer(prs)
+    s_numerics(prs)
+    s_build(prs, title="付録 A5　コードの構成", number=False, label="A5")
+    s_scaling(prs, title="付録 A6　1/5 乗則の導出", number=False, label="A6")
+    return total
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--movie", default=None, help="付録 A1 に埋め込む mp4")
@@ -1114,40 +1218,7 @@ def main():
     prs = Presentation()
     prs.slide_width, prs.slide_height = W, H
     set_theme_fonts(prs)
-    s_title(prs)
-    s_toc(prs)
-    s_section(prs, 0)
-    s_oceananigans(prs)
-    s_gallery(prs)
-    s_problem(prs)
-    s_section(prs, 1)
-    s_mechanism(prs)
-    s_equations(prs)
-    s_nusselt(prs)
-    s_scaling(prs)
-    s_section(prs, 2)
-    s_domain(prs)
-    s_build(prs)
-    s_ridge_model(prs)
-    s_workflow(prs)
-    s_section(prs, 3)
-    s_result_ra(prs)
-    if a.main_movie:
-        s_movie(prs, a.main_movie, title="海嶺の有無による流れの比較", number=True, label=None,
-                cap="動画　平らな底と海嶺ありの比較．浮力 𝑏/𝑏★（色）と流線（白線），Ra = 10^{8}",
-                notes=NOTES["main_movie"])
-    s_result_fields(prs)
-    s_result_metrics(prs)
-    s_section(prs, 4)
-    s_discussion(prs)
-    s_summary(prs)
-    total = COUNT[0]  # 本編の枚数（ここまで）
-    s_refs(prs)
-    s_appendix(prs)
-    s_movie(prs, a.movie)
-    s_validation(prs)
-    s_boundary_layer(prs)
-    s_numerics(prs)
+    total = main_v4(prs, a)
     for tf, n in PAGES:
         add_runs(tf.paragraphs[0], f"{n} / {total}", 12, color=GRAY)
     prs.save(a.out)
@@ -1337,6 +1408,34 @@ NOTES = {
         'CFL 数：1 ステップで流れがセル何個分進むか．1 を超えると計算が壊れるので 0.7 に抑えた．Ra = 10^6 は拡散の CFL も 0.2 に制限．'
     ),
 }
+
+# ---------- 台本（v4，約 8 分 30 秒）．NOTES の先頭に入れる ----------
+SCRIPT = [
+    ("title", "0:15", "Oceananigans.jl を用いた水平対流における海底地形の影響について発表します。"),
+    ("problem", "0:45", "海の深い所の流れは、北大西洋や南極の周りで冷やされて重くなった海水が沈み込むことで生まれます（左）。このように海面で冷やしたり温めたりすることで生まれる循環を、一番単純にした模型が「水平対流」です。一方、深い所の流れの下には、大西洋中央海嶺のような海底の山脈があります（右）。そこで今回の問いは、海底に山を置いてその高さを変えると、深い所の流れと、海面での熱の出入りがどう変わるか、です。"),
+    ("v4_intro", "0:40", "計算には、Julia で書かれたオープンソースの流体ソルバ Oceananigans を使いました。MIT などが開発していて、公式の例がたくさん用意されています。今回は左の「水平対流」の例を出発点にして、右の「海山」の例で使われている、海底の地形を入れる機能を組み合わせました。"),
+    ("mechanism", "0:50", "水平対流の仕組みです。上面の温度を、真ん中が冷たく、両端が暖かくなるように固定します。式で書くと b イコール マイナス b スター コサイン 2πx 割る Lx です。真ん中で冷えた水は重くなって沈み、底を這って左右に広がり、端で上がって表面を戻ります。こうして左右に1つずつ循環ができます。鍋の対流は下から温めて上で冷やすので激しく混ざりますが、水平対流は温めるのも冷やすのも同じ海面なので流れは弱く、温度が大きく変わるのは上面のすぐ下の薄い層だけです。この層を熱境界層と呼びます。"),
+    ("equations", "0:40", "解いている式は3本です。運動量の式、水が縮まないという連続の式、そして温度が流れで運ばれ、拡散で広がる浮力の式です。流れを止めると浮力の式は授業で扱った拡散方程式そのものになり、そこに流れの効果が加わったものだと言えます。流れの勢いを決めるのがレイリー数 Ra で、Ra が大きいほど流れが勢いよくなります。"),
+    ("v4_nu", "0:45", "結果を比べる量がヌッセルト数 Nu です。流れがあるとき、流れがない場合の何倍の熱が運ばれるかを表し、流れがなければ1です。Ra を大きくすると流れが強まり、熱境界層が薄くなるので Nu は大きくなります。理論では Nu は Ra の5分の1乗に比例し、Ra を10倍にすると Nu は約1.6倍になります。この関係を再現できるかで、計算が正しいかを確かめました。"),
+    ("domain", "0:35", "計算は、横2、深さ1の2次元の箱で行いました。長さも温度も、基準の値で割った無次元の量です。上面に先ほどの温度分布を固定し、熱が出入りするのは上面だけで、他の面は断熱です。箱は 128 × 64 の格子に分けて計算しました。"),
+    ("ridge_model", "0:40", "海底の山は、Oceananigans の埋め込み境界法という機能で入れました。山の形を式で与えると、それより下のセルが固体になり、流れも熱も通らなくなります。山は真ん中ではなく、右側の底の流れの通り道に置きました。真ん中だと左右対称で、塞ぐ効果が見えないからです。山のない左側が比較の基準になります。変えたのは山の高さだけで、深さの 0、0.25、0.5、0.75 倍の4通りです。"),
+    ("workflow", "0:25", "計算は3段階です。まず公式例を再現して計算を確かめ、次に Ra だけを10の6乗から9乗まで4通りに変える「Ra スイープ」で理論を再現できるかを確認し、最後に本題の海嶺の計算を行いました。"),
+    ("result_ra", "0:35", "Ra スイープの結果です。両対数グラフの傾きは 0.18 で、理論の 0.2 に近く、道具を正しく使えていることが確認できました。ただし Ra が10の9乗では熱境界層が薄すぎて、この格子では表しきれず、格子を細かくすると Nu が変わりました。"),
+    ("main_movie", "0:20", "ここから本題です。左が平らな底、右が山ありです。真ん中で沈んだ冷たい水が底を広がり、山のふもとで止められて折り返す様子が見えます。"),
+    ("result_fields", "0:35", "時間平均した流れです。白い線が流れの道筋です。山を置くと、右の循環は沈み込みと山の間に閉じ込められ、山の向こう側はほとんど流れなくなります。"),
+    ("v4_numbers", "0:45", "数字で見ます。山を越える流量は、高さ 0.25 で既に山なしの約4分の1になり、それより高くしてもほぼ同じでした。右の循環の強さも 0.6 倍まで弱まります。ところが、上面から入る熱の量は 2% しか変わりませんでした。"),
+    ("v4_conclusion", "0:40", "まとめです。海嶺は深い所の流れを大きく止めますが、海面での熱の出入りはほとんど変えません。熱の出入りは上面の薄い境界層で決まり、海底の山はそこから遠いためと考えられます。ただし2次元なので水が山を回り込めず、塞ぐ効果は強めに出ています。今後は、もっと低い山や3次元の計算で確かめたいです。以上です。"),
+]
+_extra = {
+    "v4_intro": "想定質問：なぜ Oceananigans？ → 課題のテーマ．公式例が検証済みで，自分のコードを最小限にでき，地形の機能もある．",
+    "v4_nu": "想定質問：Nu の正確な定義 → 浮力の散逸 χ = ∫κ|∇b|²dA を，同じ形で流れを止めた計算の値で割ったもの（公式例と同じ）．定常では上面から入る量と等しい．導出は付録 A6．",
+    "v4_numbers": "想定質問：グラフの Nu が増えて見えるのは？ → 分母（同じ地形で流れを止めた値）が山で小さくなるため．だから熱は上面から入る量そのもので比べた（1.02 倍）．\n想定質問：海嶺は気候に関係ない？ → 深層水の通り道と，深い所の冷たい水の溜まり方は変わる．変わらないのは海面での熱の出入りだけ．\n想定質問：定常？ → t* = 2500（拡散時間の約 0.7 倍）．熱は 0.3 % 以内で定常．循環はまだ 2〜5 % 減少中だが 4 条件とも同じ割合なので比はほぼ不変．",
+    "v4_conclusion": "想定質問：急に塞がる高さは？ → 0〜0.25 の間にあるらしいが，4 条件では見えない．低い山（0.05〜0.2）の計算が次の一手．",
+}
+for _k, _t, _body in SCRIPT:
+    _old = NOTES.get(_k, "")
+    _old = "\n".join(l for l in _old.split("\n") if not l.startswith("台本：") and not l.startswith("【"))
+    NOTES[_k] = f"【台本 {_t}】\n{_body}\n\n" + (_extra.get(_k, "") + "\n" if _k in _extra else "") + _old
 
 
 if __name__ == "__main__":
