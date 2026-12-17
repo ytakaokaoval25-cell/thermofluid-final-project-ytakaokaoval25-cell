@@ -631,7 +631,7 @@ def s_appendix(prs):
     background(s, PALE)
     picture(s, deco("section"), 0, 0, 1920, 1080)
     text(s, 460, 430, 1000, 140, "付録", fs=106.67, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 460, 590, 1000, 60, "A1 流れの発達 / A2 検証 / A3 解像度 / A4 数値計算法 / A5 コード / A6 1/5 乗則", fs=33.3, align=PP_ALIGN.CENTER)
+    text(s, 360, 590, 1200, 110, ["A1 流れの発達 / A2 検証 / A3 解像度", "A4 数値計算法 / A5 コード / A6 1/5 乗則"], fs=33.3, align=PP_ALIGN.CENTER)
 
 
 # ---------- 背景と原理 ----------
@@ -832,7 +832,7 @@ def movie_aspect(movie, default=1460 / 2780):
 
 
 def s_movie(prs, movie, title="付録 A1　流れの発達（動画）", number=False, label="A1",
-            cap="図 A1　浮力 𝑏/𝑏★（色）と流線（白線），𝑡* = 0〜300．Ra = 10^{8}，ℎ/𝐻 = 0，0.25，0.5，0.75",
+            cap="図 A1　浮力 𝑏/𝑏★（色）と流線（白線：実線 ψ > 0 は右の渦で反時計回り，点線は左の渦で時計回り），動画は 𝑡* = 0〜300．Ra = 10^{8}，ℎ/𝐻 = 0，0.25，0.5，0.75",
             notes=None):
     notes = NOTES["movie"] if notes is None else notes
     s = content_slide(prs, title, notes, number=number, label=label)
@@ -868,7 +868,7 @@ def s_validation(prs):
             ["離散発散 max|∇·𝐮|（𝑈★/𝐿_{𝑥} で規格化）", "0", "5 × 10^{−6}"],
             ["流れを止めた計算の Nu", "1", "0.99998（128 × 64）"],
             ["浮力分散の収支の残差（数値散逸）", "小さい", "1.8 %（Ra = 10^{8}），7.3 %（Ra = 10^{9}）"],
-            ["山なしで CG 経路と FFT 経路の Nu", "一致", "どちらも 8.1090"],
+            ["山なしで CG 経路と FFT 経路の Nu", "一致", "どちらも 8.1090（𝑡* = 20〜40）"],
             ["山なしの左右セルの Ψ", "対称", "0.00730 と 0.00730"]]
     table(s, 108, 180, rows, [760, 300, 644], fs=30, row_h=80)
 
@@ -978,7 +978,7 @@ def s_domain(prs):
 
 def s_build(prs, title="Oceananigans でのコードの構成", number=True, label=None):
     s = content_slide(prs, title, NOTES["build"], number=number, label=label)
-    blocks = [("① 格子", "箱の大きさと分割数"), ("② 境界条件", "上面の cos 分布"), ("③ パラメータ", "Ra から 𝜈，𝜅"),
+    blocks = [("① 格子", "箱の大きさと分割数"), ("② 境界条件", "上面の cos 分布"), ("③ 定数", "Ra から 𝜈，𝜅"),
               ("④ モデル", "方程式と解き方"), ("⑤ 時間積分", "Δ𝑡 と終了時刻"), ("⑥ 出力", "𝑏，𝐮，Nu 用の 𝜒")]
     y = 150
     for head, body in blocks:
@@ -997,7 +997,7 @@ def s_build(prs, title="Oceananigans でのコードの構成", number=True, lab
         "            buoyancy=BuoyancyTracer(),",
         "            closure=ScalarDiffusivity(; ν, κ),",
         "            boundary_conditions=(; b=b_bcs))",
-        "simulation = Simulation(model, Δt=1e-2, stop_time=2500)",
+        "simulation = Simulation(model, Δt=1e-2, stop_time=2500)  # 公式例は 40",
         "conjure_time_step_wizard!(simulation, cfl=0.7)",
         "χ = κ * (∂x(b)^2 + ∂z(b)^2)      # Nu の計算に使う",
         "run!(simulation)",
@@ -1074,11 +1074,11 @@ def s_discussion(prs):
 def s_boundary_layer(prs):
     s = content_slide(prs, "付録 A3　解像度と熱境界層", NOTES["bl"], number=False, label="A3")
     fit_picture(s, fig(MODEL + "boundary_layer.png"), 108, 150, 1100, 560)
-    caption(s, 108, 720, 1100, "図　上面付近の浮力の鉛直分布（模式図．厚さ 𝛿 は測定値）と 128 × 64 の格子線", align=PP_ALIGN.CENTER)
+    caption(s, 108, 720, 1100, "図　上面付近の浮力の鉛直分布（模式図．厚さ 𝛿 は測定値 𝛿_{χ}）と 128 × 64 の格子線", align=PP_ALIGN.CENTER)
     rows = [["Ra = 10^{9}", "Nu"], ["128 × 64", "12.0"], ["256 × 128", "17.2"]]
     table(s, 1280, 220, rows, [300, 200], fs=30, row_h=80)
-    text(s, 1280, 500, 540, 300, ["𝛿 ∝ Ra^{−1/5}：Ra が大きいほど薄い", "128 × 64 では 𝛿 の中にセル約 2 個",
-                                  "格子を 2 倍で Nu が 4 割増 → 未収束"], fs=28, bullet=True, spacing=1.35)
+    text(s, 1280, 500, 540, 300, ["理論は 𝛿 ∝ Ra^{−1/5}．測定 𝛿 は 𝑡* = 50〜100 の途中の値", "128 × 64 のセル数：10^{6} 約 4，10^{8} 約 3，10^{9} 約 2",
+                                  "10^{9} は格子 2 倍で Nu が 4 割増 → 未収束"], fs=28, bullet=True, spacing=1.35)
 
 
 def s_numerics(prs):

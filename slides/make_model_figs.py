@@ -94,9 +94,10 @@ def ridge():
 
 
 def boundary_layer():
-    fig, axs = plt.subplots(1, 2, figsize=(10, 4.6), sharey=True)
-    for ax, d, nz, title in ((axs[0], 0.06, 64, r"Ra $=10^6$：$\delta/H\approx0.06$"),
-                             (axs[1], 0.03, 64, r"Ra $=10^9$：$\delta/H\approx0.03$")):
+    fig, axs = plt.subplots(1, 3, figsize=(13, 4.6), sharey=True)
+    for ax, d, nz, title in ((axs[0], 0.062, 64, r"Ra $=10^6$：$\delta/H\approx0.062$"),
+                             (axs[1], 0.054, 64, r"Ra $=10^8$：$\delta/H\approx0.054$"),
+                             (axs[2], 0.029, 64, r"Ra $=10^9$：$\delta/H\approx0.029$")):
         z = np.linspace(-1, 0, 400)
         b = -0.69 + (0.4 + 0.69) * np.exp(z / d)
         ax.plot(b, z, color=RED, lw=2.5)
