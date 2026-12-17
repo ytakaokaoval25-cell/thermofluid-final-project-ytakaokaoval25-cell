@@ -934,7 +934,18 @@ def s_gallery(prs):
              align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.1)
     for k, (f, cap) in enumerate(GALLERY):
         x0 = 820 + k * 510
-        if os.path.exists(fig(f)):
+        mv = GALLERY_MOVIES[k] if k < len(GALLERY_MOVIES) else None
+        if mv and os.path.exists(mv) and os.path.exists(fig(f)):
+            # 公式例のページの動画を埋め込む（ポスターは最後のコマの切り出し）
+            ar = movie_aspect(mv, 1.0)
+            w = min(480, 600 / ar)
+            hh = w * ar
+            poster = os.path.join(TMP, f"gallery_poster{k}.png")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.5", "-i", mv, "-frames:v", "1", poster],
+                           check=True)
+            s.shapes.add_movie(mv, px(x0 + (480 - w) / 2), px(150 + (600 - hh) / 2), px(w), px(hh),
+                               poster_frame_image=poster, mime_type="video/mp4")
+        elif os.path.exists(fig(f)):
             _, (ix, iy, iw, ih) = fit_picture(s, fig(f), x0, 150, 480, 600)
         else:
             rect(s, x0, 150, 480, 600, fill=PALE, line=RULE, line_w=2)
@@ -943,6 +954,7 @@ def s_gallery(prs):
     source(s, "Oceananigans Documentation，Examples（v0.110 系，MIT License）．名前は和訳．図は公式例のページの動画の 1 コマ")
 
 
+GALLERY_MOVIES = []  # --gallery-movies で指定（mp4 は commit しない）
 GALLERY = [("slides/figures/gallery/horizontal_convection.png", "公式例「水平対流」"),
            ("slides/figures/gallery/internal_tide.png", "公式例「海山による内部潮汐」")]
 
@@ -1088,8 +1100,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--movie", default=None, help="付録 A1 に埋め込む mp4")
     ap.add_argument("--main-movie", default=None, help="本編（海嶺の時間平均場の前）に入れる比較動画の mp4")
+    ap.add_argument("--gallery-movies", nargs=2, default=None, help="公式例の動画（水平対流，内部潮汐）の mp4")
     ap.add_argument("--out", default=os.path.join(ROOT, "slides", "final_presentation.pptx"))
     a = ap.parse_args()
+    if a.gallery_movies:
+        GALLERY_MOVIES[:] = a.gallery_movies
     prs = Presentation()
     prs.slide_width, prs.slide_height = W, H
     set_theme_fonts(prs)
