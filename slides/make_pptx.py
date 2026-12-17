@@ -636,7 +636,7 @@ def s_appendix(prs):
     background(s, PALE)
     picture(s, deco("section"), 0, 0, 1920, 1080)
     text(s, 460, 430, 1000, 140, "付録", fs=106.67, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 360, 590, 1200, 110, ["A1 流れの発達 / A2 検証 / A3 解像度", "A4 数値計算法 / A5 コード / A6 1/5 乗則"], fs=33.3, align=PP_ALIGN.CENTER)
+    text(s, 360, 590, 1200, 110, ["A2 検証 / A3 解像度 / A4 数値計算法", "A5 コード / A6 1/5 乗則（流れの発達の動画は本編 p10）"], fs=33.3, align=PP_ALIGN.CENTER)
 
 
 # ---------- 背景と原理 ----------
@@ -838,7 +838,7 @@ def movie_aspect(movie, default=1460 / 2780):
 
 def s_movie(prs, movie, title="付録 A1　流れの発達（動画）", number=False, label="A1",
             cap="図 A1　浮力 𝑏/𝑏★（色）と流線（白線：実線 ψ > 0 は右の渦で反時計回り，点線は左の渦で時計回り），動画は 𝑡* = 0〜300．Ra = 10^{8}，ℎ/𝐻 = 0，0.25，0.5，0.75",
-            notes=None):
+            notes=None, maxw=1660, maxh=720):
     notes = NOTES["movie"] if notes is None else notes
     s = content_slide(prs, title, notes, number=number, label=label)
     have = movie and os.path.exists(movie)
@@ -852,7 +852,7 @@ def s_movie(prs, movie, title="付録 A1　流れの発達（動画）", number=
         except Exception:
             pass
     asp = movie_aspect(movie) if have else 1460 / 2780
-    w = min(1660, 720 / asp)
+    w = min(maxw, maxh / asp)
     hh = w * asp
     x, y = (1920 - w) / 2, 150
     if have:
@@ -1181,14 +1181,13 @@ def main_v4(prs, a):
     if a.movie:
         s_movie(prs, a.movie, title="海嶺の高さと流れの発達", number=True, label=None,
                 cap="動画　左上 ℎ/𝐻 = 0，右上 0.25，左下 0.5，右下 0.75．浮力 𝑏/𝑏★（色）と流線（白線），𝑡* = 0〜300，Ra = 10^{8}",
-                notes=NOTES["main_movie"])
+                notes=NOTES["main_movie"], maxw=1100, maxh=560)
     s_result_fields(prs)
     s_ridge_numbers(prs)
     s_conclusion(prs)
     total = COUNT[0]
     s_refs(prs)
     s_appendix(prs)
-    s_movie(prs, a.movie)
     s_validation(prs)
     s_boundary_layer(prs)
     s_numerics(prs)
