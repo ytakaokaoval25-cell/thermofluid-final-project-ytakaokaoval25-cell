@@ -903,15 +903,16 @@ def code_box(s, x, y, w, h, lines, fs=24):
 
 def s_oceananigans(prs):
     s = content_slide(prs, "Oceananigans.jl", NOTES["oceananigans"])
-    items = [("Julia のオープンソース流体ソルバ", "MIT License．CliMA（MIT・Caltech ほか）が開発"),
-             ("Boussinesq 方程式を有限体積法で計算", "非静水圧モデル（今回）／静水圧モデル／浅水モデル"),
-             ("同じコードが CPU と GPU で動作", "部品（格子・境界条件・モデル）を組み立てて使う"),
-             ("複雑な地形：ImmersedBoundaryGrid", "格子に固体を埋め込む（本研究の海嶺に使用）")]
-    y = 160
-    for head, body in items:
-        check_item(s, 160, y, head, body)
-        y += 165
-    source(s, "Ramadhan et al. (2020) JOSS 5(53), 2018；Oceananigans Documentation（clima.github.io/OceananigansDocumentation），v0.110.15 を使用")
+    check_item(s, 160, 160, "Julia のオープンソース流体ソルバ", "有限体積法・CPU／GPU 対応・MIT License．CliMA（MIT・Caltech ほか）が開発", w=1600)
+    photo = OCEANANIGANS_PHOTO[0]
+    if photo and os.path.exists(photo):
+        fit_picture(s, photo, 160, 330, 1600, 540)
+    else:
+        b = rect(s, 160, 330, 1600, 540, fill=PALE, line=RULE, line_w=2)
+        p = b.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER
+        add_runs(p, "写真をここに挿入", 18, color=GRAY)
+    source(s, "Ramadhan et al. (2020) JOSS 5(53), 2018；Oceananigans Documentation（clima.github.io/OceananigansDocumentation），v0.110.15 を使用", y=900)
 
 
 def s_gallery(prs):
@@ -951,6 +952,7 @@ def s_gallery(prs):
     source(s, "Oceananigans Documentation，Examples（v0.110 系，MIT License）．名前は和訳．図は公式例のページの動画の 1 コマ")
 
 
+OCEANANIGANS_PHOTO = [None]  # --photo で指定
 AUTHOR = ["（氏名）"]  # --author で指定（公開リポジトリの pptx には入れない）
 GALLERY_MOVIES = []  # --gallery-movies で指定（mp4 は commit しない）
 GALLERY = [("slides/figures/gallery/horizontal_convection.png", "公式例「水平対流」"),
@@ -1099,9 +1101,12 @@ def main():
     ap.add_argument("--movie", default=None, help="付録 A1 に埋め込む mp4")
     ap.add_argument("--main-movie", default=None, help="本編（海嶺の時間平均場の前）に入れる比較動画の mp4")
     ap.add_argument("--gallery-movies", nargs=2, default=None, help="公式例の動画（水平対流，内部潮汐）の mp4")
+    ap.add_argument("--photo", default=None, help="Oceananigans.jl のページの写真")
     ap.add_argument("--author", default=None, help="表紙の氏名")
     ap.add_argument("--out", default=os.path.join(ROOT, "slides", "final_presentation.pptx"))
     a = ap.parse_args()
+    if a.photo:
+        OCEANANIGANS_PHOTO[0] = a.photo
     if a.author:
         AUTHOR[0] = a.author
     if a.gallery_movies:
