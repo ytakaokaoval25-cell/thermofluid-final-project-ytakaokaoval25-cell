@@ -572,12 +572,10 @@ def s_title(prs):
     rect(s, 38, 0, 12, 197, fill=NAVY)
     text(s, 81, 110, 700, 56, "熱流体力学演習 2026", fs=46.67, bold=True)
     text(s, 1345, 77, 489, 95, ["最終発表", "2026 年 12 月 18 日"], fs=33.3, align=PP_ALIGN.RIGHT)
-    text(s, 300, 260, 1320, 290, ["水平対流における", "海底地形の影響"], fs=112, bold=True, align=PP_ALIGN.CENTER,
-         spacing=1.15)
-    text(s, 300, 600, 1320, 56, "海嶺の高さと深層循環の 2 次元数値実験（Oceananigans.jl）", fs=40, color=NAVY,
-         align=PP_ALIGN.CENTER)
+    text(s, 160, 290, 1600, 300, ["Oceananigans.jl を用いた", "水平対流における海底地形の影響"], fs=84, bold=True,
+         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.2)
     hline(s, 485, 708, 1435, w=2)
-    text(s, 485, 776, 951, 56, "（氏名）", fs=46.67, bold=True, align=PP_ALIGN.CENTER)
+    text(s, 385, 776, 1151, 56, AUTHOR[0], fs=46.67, bold=True, align=PP_ALIGN.CENTER)
 
 
 SECTIONS = [("01", "背景", "Oceananigans.jl / 公式例 / 深層循環と海嶺"),
@@ -604,7 +602,6 @@ def s_toc(prs):
         tf.paragraphs[0].alignment = PP_ALIGN.CENTER
         add_runs(tf.paragraphs[0], num, 20, color=WHITE, bold=True)
         text(s, 300, y + 4, 1100, 96, head, fs=64, bold=True, anchor=MSO_ANCHOR.MIDDLE, spacing=1.1)
-        text(s, 820, y + 30, 1000, 44, sub, fs=30, color=GRAY)
         y += 160
 
 
@@ -954,6 +951,7 @@ def s_gallery(prs):
     source(s, "Oceananigans Documentation，Examples（v0.110 系，MIT License）．名前は和訳．図は公式例のページの動画の 1 コマ")
 
 
+AUTHOR = ["（氏名）"]  # --author で指定（公開リポジトリの pptx には入れない）
 GALLERY_MOVIES = []  # --gallery-movies で指定（mp4 は commit しない）
 GALLERY = [("slides/figures/gallery/horizontal_convection.png", "公式例「水平対流」"),
            ("slides/figures/gallery/internal_tide.png", "公式例「海山による内部潮汐」")]
@@ -1101,8 +1099,11 @@ def main():
     ap.add_argument("--movie", default=None, help="付録 A1 に埋め込む mp4")
     ap.add_argument("--main-movie", default=None, help="本編（海嶺の時間平均場の前）に入れる比較動画の mp4")
     ap.add_argument("--gallery-movies", nargs=2, default=None, help="公式例の動画（水平対流，内部潮汐）の mp4")
+    ap.add_argument("--author", default=None, help="表紙の氏名")
     ap.add_argument("--out", default=os.path.join(ROOT, "slides", "final_presentation.pptx"))
     a = ap.parse_args()
+    if a.author:
+        AUTHOR[0] = a.author
     if a.gallery_movies:
         GALLERY_MOVIES[:] = a.gallery_movies
     prs = Presentation()
