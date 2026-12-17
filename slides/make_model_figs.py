@@ -89,7 +89,6 @@ def ridge():
     ax.text(x0 + 0.2, -0.75, "$h$", fontsize=FS)
     ax.text(0.0, 0.08, r"$z_b(x)=-H+h\,\exp\!\left[-\dfrac{(x-x_0)^2}{2\sigma^2}\right]$,  $\sigma=0.1H$",
             fontsize=FS + 1, ha="center")
-    ax.text(-0.97, -0.62, "赤線：山の形（ガウス型）\n灰色：固体にしたセル（階段状）\n固体：速度 0，表面は断熱", fontsize=FS - 3)
     ax.set_ylim(-1.25, 0.25)
     fig.savefig(os.path.join(OUT, "ridge_model.png"), dpi=200, bbox_inches="tight", facecolor="white")
     plt.close(fig)
