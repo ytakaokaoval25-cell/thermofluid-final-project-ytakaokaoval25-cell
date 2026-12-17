@@ -681,9 +681,9 @@ def s_equations(prs):
     rect(s, 1290, 160, 522, 510, fill=PALE, radius=0.06)
     equation(s, 1310, 190, 482, 330, [r"\mathrm{Ra} = \frac{b^{*} L_x^3}{\nu\kappa}", r"\mathrm{Pr} = \frac{\nu}{\kappa} = 1"],
              fs=56, gap=0.9)
-    text(s, 1320, 540, 462, 110, ["Ra 大 → 流れが強い", "長さは公式例に合わせ 𝐿_{𝑥}"], fs=30, color=GRAY,
+    text(s, 1320, 540, 462, 110, ["Ra 大 → 流れが強い"], fs=30, color=GRAY,
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.3)
-    text(s, 108, 715, 1704, 50, "𝑏 = 𝑔(𝜌_{0} − 𝜌)/𝜌_{0}：浮力（上向きの加速度，温度に比例），𝑝：圧力 ÷ 𝜌_{0}，𝜈：動粘性係数，𝜅：拡散係数",
+    text(s, 108, 715, 1704, 50, "𝑏：浮力（温度に比例），𝜈：粘性，𝜅：熱の拡散",
          fs=30, color=GRAY)
     keyline(s, "𝐮 = 0 で浮力の式は拡散方程式 ∂𝑏/∂𝑡 = 𝜅∇^{2}𝑏．Ra が大きいほど流れが強い")
     source(s, "Oceananigans.jl 公式例 horizontal_convection.jl；Hughes & Griffiths (2008)")
@@ -753,7 +753,7 @@ def s_conditions(prs):
 def s_result_ra(prs):
     s = content_slide(prs, "Nu–Ra 関係", NOTES["result_ra"])
     fit_picture(s, fig("02_ra_sweep/results/ra_sweep/Nu_Ra.png"), 360, 140, 1200, 700)
-    keyline(s, "傾き 0.16〜0.23：理論の 1/5 前後．Ra = 10^{9} は解像度に敏感")
+    keyline(s, "傾き約 0.18（点の選び方で 0.16〜0.23）：理論の 1/5 前後")
 
 
 def s_result_fields(prs):
@@ -971,8 +971,6 @@ def s_domain(prs):
             ["次元", "2 次元，非回転"],
             ["大きさ", "𝐿_{𝑥} × 𝐻 = 2 × 1（無次元）"],
             ["格子", "128 × 64（8192 セル）"],
-            ["上面", "𝑏 を cos 型に固定"],
-            ["他の面", "断熱，free-slip"],
             ["初期", "静止，𝑏 = 0"]]
     table(s, 1180, 170, rows, [200, 450], fs=28, row_h=74)
     keyline(s, "長さは深さ 𝐻，浮力は上面の振幅 𝑏★ で無次元化")
@@ -1010,10 +1008,9 @@ def s_build(prs, title="Oceananigans でのコードの構成", number=True, lab
 
 def s_ridge_model(prs):
     s = content_slide(prs, "海嶺のモデル化", NOTES["ridge_model"])
-    fit_picture(s, fig(MODEL + "ridge_model.png"), 90, 140, 1000, 560)
+    fit_picture(s, fig(MODEL + "ridge_model.png"), 90, 150, 1000, 700)
     if V5:
-        text(s, 90, 730, 1000, 110, ["山より下のセルを固体にする（速度 0，表面は断熱）", "形は公式例と同じガウス型．𝜎 = 0.1𝐻 は斜面を約 6 セルで表せる幅"],
-             fs=28, bullet=True, spacing=1.35)
+        pass
     else:
         code_box(s, 90, 720, 1000, 130, [
             "grid = ImmersedBoundaryGrid(grid, GridFittedBottom(z_b))",
@@ -1026,7 +1023,7 @@ def s_ridge_model(prs):
             ["Ra，格子", "10^{8}，128 × 64"],
             ["計算時間", "𝑡* = 2500（無次元）"]]
     table(s, 1130, 170, rows, [250, 430], fs=28, row_h=74)
-    caption(s, 1130, 720, 690, "中央は左右対称で効果が見えないため，右の底の流れの通り道に配置．左セルが比較対象", h=110)
+    caption(s, 1130, 720, 690, "山は右の底の流れの通り道に置く．左が比較の目安", h=60)
     source(s, "Oceananigans.jl 公式例 internal_tide.jl（v0.110.15，MIT License）と同じ書き方", y=900)
 
 
@@ -1100,7 +1097,7 @@ def s_numerics(prs):
 def s_intro(prs):
     """Oceananigans の紹介と公式例を 1 枚に：左右に公式例の動画（図）"""
     s = content_slide(prs, "Oceananigans.jl と公式例", NOTES["v4_intro"])
-    text(s, 108, 130, 1704, 60, "Julia のオープンソース流体ソルバ（有限体積法，CPU／GPU，MIT License）．CliMA（MIT・Caltech ほか）が開発",
+    text(s, 108, 130, 1704, 60, "Julia で書かれたオープンソースの流体ソルバ（MIT License）",
          fs=30, align=PP_ALIGN.CENTER)
     for k, (f, cap) in enumerate(GALLERY):
         x0 = 160 + k * 820
@@ -1161,10 +1158,9 @@ def s_ridge_numbers(prs):
 def s_conclusion(prs):
     s = content_slide(prs, "まとめ", NOTES["v4_conclusion"])
     label_box(s, 108, 160, 1704, 170, ["海嶺は深層の流れを大きく止めるが，", "海面での熱の出入りはほとんど変えない"], fs=44)
-    items = [("理由（考察）", "熱の出入りは上面の薄い熱境界層で決まり，海底の山はそこから遠い"),
-             ("計算の確認", "Nu ∝ Ra^{1/5} と矛盾しない（傾き 0.16〜0.23．Ra = 10^{9} は解像度不足）"),
-             ("限界と今後", "2 次元で山を回り込めない → 低い山，解像度，3 次元・回転")]
-    y = 390
+    items = [("理由（考察）", "熱の出入りは上面の薄い熱境界層で決まる．山は海面近くの流れをほとんど変えない"),
+             ("限界と今後", "2 次元で山を回り込めない → 格子の確認，低い山，3 次元")]
+    y = 430
     for head, body in items:
         check_item(s, 160, y, head, body)
         y += 170
