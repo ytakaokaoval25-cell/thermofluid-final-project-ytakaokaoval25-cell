@@ -82,7 +82,6 @@ def ridge():
     ax.plot(xs, -1 + h * np.exp(-(xs - x0) ** 2 / (2 * s ** 2)), color=RED, lw=2, zorder=4)
     arrow(ax, (0, -0.08), (0, -0.85))
     arrow(ax, (0.05, -0.92), (0.33, -0.92))
-    ax.text(0.33, -0.8, "?", fontsize=22, color=BLUE)
     ax.plot([x0, x0], [-1.03, -0.45], ls="--", color="k", lw=1)
     ax.text(x0, -1.08, "$x_0=L_x/4$", ha="center", va="top", fontsize=FS)
     ax.annotate("", (x0 + 0.17, -1), (x0 + 0.17, -0.5), arrowprops=dict(arrowstyle="<->", lw=1.3))
