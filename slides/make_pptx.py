@@ -923,18 +923,28 @@ def s_gallery(prs):
           "ラングミュア乱流", "傾圧調節", "Kelvin–Helmholtz 不安定", "ロック交換流", "浅水ジェット", "水平対流",
           "傾いた海底の境界層", "球面の傾圧不安定", "極渦の結晶", "全球の風成循環"]
     hi = {"水平対流": "出発点", "海山による内部潮汐": "地形の書き方", "1 次元拡散": "授業の拡散方程式"}
-    cw, ch = 400, 118
+    cw, ch = 330, 80
     for k, name in enumerate(ex):
-        x = 120 + (k % 4) * (cw + 22)
-        y = 150 + (k // 4) * (ch + 22)
+        x = 108 + (k % 2) * (cw + 16)
+        y = 140 + (k // 2) * (ch + 10)
         on = name in hi
-        rect(s, x, y, cw, ch, fill=NAVY if on else PALE, radius=0.18)
-        text(s, x + 10, y + (10 if on else 0), cw - 20, 60 if on else ch, name, fs=32, bold=on,
-             color=WHITE if on else BLACK, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-        if on:
-            text(s, x + 10, y + 66, cw - 20, 40, hi[name], fs=24, color=WHITE, align=PP_ALIGN.CENTER)
+        rect(s, x, y, cw, ch, fill=NAVY if on else PALE, radius=0.2)
+        lab = name
+        text(s, x + 8, y, cw - 16, ch, lab, fs=24 if on else 26, bold=on, color=WHITE if on else BLACK,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.1)
+    for k, (f, cap) in enumerate(GALLERY):
+        x0 = 820 + k * 510
+        if os.path.exists(fig(f)):
+            _, (ix, iy, iw, ih) = fit_picture(s, fig(f), x0, 150, 480, 600)
+        else:
+            rect(s, x0, 150, 480, 600, fill=PALE, line=RULE, line_w=2)
+        caption(s, x0, 760, 480, cap, h=80, align=PP_ALIGN.CENTER)
     keyline(s, "「水平対流」を出発点に，「海山」の例の地形の機能を組み合わせて発展")
-    source(s, "Oceananigans Documentation，Examples（v0.110 系）．名前は和訳")
+    source(s, "Oceananigans Documentation，Examples（v0.110 系，MIT License）．名前は和訳．図は公式例のページの動画の 1 コマ")
+
+
+GALLERY = [("slides/figures/gallery/horizontal_convection.png", "公式例「水平対流」"),
+           ("slides/figures/gallery/internal_tide.png", "公式例「海山による内部潮汐」")]
 
 
 def s_problem(prs):
@@ -1110,7 +1120,6 @@ def main():
     s_section(prs, 4)
     s_discussion(prs)
     s_summary(prs)
-    s_thanks(prs)
     total = COUNT[0]  # 本編の枚数（ここまで）
     s_refs(prs)
     s_appendix(prs)
