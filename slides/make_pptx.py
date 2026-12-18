@@ -636,7 +636,7 @@ def s_appendix(prs):
     background(s, PALE)
     picture(s, deco("section"), 0, 0, 1920, 1080)
     text(s, 460, 430, 1000, 140, "付録", fs=106.67, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 360, 590, 1200, 110, ["A2 検証 / A3 解像度 / A4 数値計算法", "A5 コード / A6 1/5 乗則（流れの発達の動画は本編 p10）"], fs=33.3, align=PP_ALIGN.CENTER)
+    text(s, 360, 590, 1200, 110, ["A2 検証 / A3 解像度 / A4 数値計算法", "A5 コード / A6 1/5 乗則 / A7 無次元時間"], fs=33.3, align=PP_ALIGN.CENTER)
 
 
 # ---------- 背景と原理 ----------
@@ -1168,6 +1168,22 @@ def s_conclusion(prs):
     caption(s, 1120, 845, 700, "山の向こう側の浮力 𝑏/𝑏★ の高さ分布．上面から 𝑧/𝐻 ≈ −0.1 までの層で 4 本がほぼ重なる", h=80, align=PP_ALIGN.CENTER)
 
 
+
+def s_time(prs):
+    s = content_slide(prs, "付録 A7　無次元時間と計算時間", "想定質問：t* は秒？ → 無次元時間．t* = t/√(Lx/b*)．\n例：Lx = 1 m，b* = 0.01 m/s² なら基準時間 10 s，t* = 100 は 1000 s．", number=False, label="A7")
+    equation(s, 108, 150, 800, 150, r"t^{*} = \frac{t}{\sqrt{L_x / b^{*}}}", fs=56, align="left")
+    text(s, 108, 320, 800, 220, ["秒ではなく，単位のない時間", "基準時間 √(𝐿_{𝑥}/𝑏★)：浮力で流れが立ち上がる時間の目安",
+                                 "拡散時間 𝐻^{2}/𝜅 ≈ 3500（Ra = 10^{8}）"], fs=30, bullet=True, spacing=1.4)
+    rows = [["計算", "終了 𝑡*", "平均区間 𝑡*"],
+            ["公式例の再現", "40", "20〜40"],
+            ["Ra スイープ", "100", "50〜100"],
+            ["海嶺（4 条件）", "2500", "2000〜2500"],
+            ["流れなし（Nu の分母）", "3000", "最終値"]]
+    table(s, 960, 170, rows, [380, 200, 270], fs=30, row_h=80)
+    text(s, 960, 600, 850, 120, ["海嶺：拡散時間の約 0.7 倍．熱輸送は最後の 500 で変化 0.3 % 以下",
+                                 "Ra スイープは短く，途中の値（暫定）"], fs=28, bullet=True, spacing=1.35)
+    keyline(s, "例：𝐿_{𝑥} = 1 m，𝑏★ = 0.01 m/s² なら基準時間 10 s，𝑡* = 100 は 1000 s", y=760)
+
 def main_v4(prs, a):
     s_title(prs)
     s_problem(prs)
@@ -1193,6 +1209,7 @@ def main_v4(prs, a):
     s_numerics(prs)
     s_build(prs, title="付録 A5　コードの構成", number=False, label="A5")
     s_scaling(prs, title="付録 A6　1/5 乗則の導出", number=False, label="A6")
+    s_time(prs)
     return total
 
 
