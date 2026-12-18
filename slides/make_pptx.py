@@ -1126,13 +1126,10 @@ def s_nu_rule(prs):
     s = content_slide(prs, "Nusselt 数と 1/5 乗則", NOTES["v4_nu"])
     rect(s, 108, 160, 830, 560, fill=PALE, radius=0.05)
     text(s, 140, 180, 770, 60, "Nusselt 数", fs=40, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
-    text(s, 140, 270, 120, 150, "Nu =", fs=44, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 270, 270, 640, 70, "流れがあるときの熱輸送", fs=38, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    hline(s, 290, 345, 890, color=BLACK, w=3)
-    text(s, 270, 350, 640, 70, "同じ箱で流れを止めたときの熱輸送", fs=38, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    equation(s, 140, 440, 770, 150, r"\mathrm{Nu} = \frac{\langle \chi \rangle}{\chi_{\mathrm{diff}}},\quad \chi = \kappa \int |\nabla b|^{2}\, dA", fs=40)
-    text(s, 140, 610, 770, 90, ["𝜒：浮力分散の散逸率（定常では上面からの供給と釣り合う）", "流れなしで Nu = 1"], fs=26,
-         bullet=True, spacing=1.3)
+    equation(s, 140, 260, 770, 190, r"\mathrm{Nu} = \frac{\left\langle \kappa \int |\nabla b|^{2}\, dA \right\rangle}{\kappa \int |\nabla b_{\mathrm{diff}}|^{2}\, dA}", fs=44)
+    text(s, 150, 470, 760, 230, ["分子：流れがあるときの熱輸送（浮力分散の散逸率 𝜒 の時間平均）",
+                                 "分母：同じ領域で流れを止めた（拡散のみの）ときの値",
+                                 "流れがなければ Nu = 1．大きいほど流れが熱をよく運ぶ"], fs=26, bullet=True, spacing=1.35)
     rect(s, 982, 160, 830, 560, fill=PALE, radius=0.05)
     text(s, 1014, 180, 770, 60, "理論（Rossby 1965）", fs=40, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
     equation(s, 1014, 260, 770, 170, r"\mathrm{Nu} \propto \mathrm{Ra}^{1/5}", fs=64)
