@@ -82,23 +82,22 @@ def ridge():
     ax.plot(xs, -1 + h * np.exp(-(xs - x0) ** 2 / (2 * s ** 2)), color=RED, lw=2, zorder=4)
     arrow(ax, (0, -0.08), (0, -0.85))
     arrow(ax, (0.05, -0.92), (0.33, -0.92))
-    ax.text(0.33, -0.8, "?", fontsize=22, color=BLUE)
     ax.plot([x0, x0], [-1.03, -0.45], ls="--", color="k", lw=1)
     ax.text(x0, -1.08, "$x_0=L_x/4$", ha="center", va="top", fontsize=FS)
     ax.annotate("", (x0 + 0.17, -1), (x0 + 0.17, -0.5), arrowprops=dict(arrowstyle="<->", lw=1.3))
     ax.text(x0 + 0.2, -0.75, "$h$", fontsize=FS)
     ax.text(0.0, 0.08, r"$z_b(x)=-H+h\,\exp\!\left[-\dfrac{(x-x_0)^2}{2\sigma^2}\right]$,  $\sigma=0.1H$",
             fontsize=FS + 1, ha="center")
-    ax.text(-0.97, -0.62, "赤線：山の形（ガウス型）\n灰色：固体にしたセル（階段状）\n固体：速度 0，表面は断熱", fontsize=FS - 3)
     ax.set_ylim(-1.25, 0.25)
     fig.savefig(os.path.join(OUT, "ridge_model.png"), dpi=200, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 
 def boundary_layer():
-    fig, axs = plt.subplots(1, 2, figsize=(10, 4.6), sharey=True)
-    for ax, d, nz, title in ((axs[0], 0.06, 64, r"Ra $=10^6$：$\delta/H\approx0.06$"),
-                             (axs[1], 0.03, 64, r"Ra $=10^9$：$\delta/H\approx0.03$")):
+    fig, axs = plt.subplots(1, 3, figsize=(13, 4.6), sharey=True)
+    for ax, d, nz, title in ((axs[0], 0.062, 64, r"Ra $=10^6$：$\delta/H\approx0.062$"),
+                             (axs[1], 0.054, 64, r"Ra $=10^8$：$\delta/H\approx0.054$"),
+                             (axs[2], 0.029, 64, r"Ra $=10^9$：$\delta/H\approx0.029$")):
         z = np.linspace(-1, 0, 400)
         b = -0.69 + (0.4 + 0.69) * np.exp(z / d)
         ax.plot(b, z, color=RED, lw=2.5)
